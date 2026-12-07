@@ -5,6 +5,8 @@
 **Know your rights on the road.**
 A traffic-law assistant for Mexico City drivers: verify that an officer is authorized to fine you, understand your infraction, and learn the regulation, all grounded in official sources.
 
+[![Live](https://img.shields.io/badge/live-avizum.com.co-2563EB)](https://avizum.com.co)
+[![CI](https://github.com/AlexisVences/abogadazo/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexisVences/abogadazo/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
@@ -12,6 +14,14 @@ A traffic-law assistant for Mexico City drivers: verify that an officer is autho
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
 
 <img src="docs/images/home.png" alt="Avizum landing page" width="860">
+
+### 🔗 Live demo: https://avizum.com.co/
+
+</div>
+
+> **Try it:** create an account (a confirmation code is e-mailed to you), open the assistant and ask, for example, *"¿Cuánto es la multa por no usar el cinturón de seguridad?"*. The officer lookup on the landing page works without an account.
+
+<div align="center">
 
 </div>
 
@@ -31,7 +41,7 @@ Avizum puts it in one place, in plain Spanish, and never invents an answer. If t
 | **Officer verification** | Look up a badge number or name against the registry of officers authorized to issue fines (Acuerdo 30/2026: 717 street-patrol and 570 camera-system entries, counts validated against the decree). |
 | **Driver's guide** | Ten searchable categories (fines, impound, vehicle procedures, emissions and *Hoy No Circula*, accidents, myths vs. reality), each article citing its source and last update. |
 | **Calculators** | UMA → pesos for fines, and a verification-period finder by license plate. |
-| **Accounts and roles** | Email + password auth, profile management, role-based admin API with usage statistics. |
+| **Accounts and roles** | Email + password sign-up confirmed with an e-mailed code (accounts are created only after the code is verified), password reset by e-mail, profile management, role-based admin API with usage statistics. |
 | **Admin console** | `/admin` for administrators: usage overview, answer-quality review queue (no personal data), user management with audit log, and source freshness. |
 
 ## Screenshots
@@ -185,7 +195,17 @@ Comparing models, `gpt-5-nano` cited worse (35 answers that used tools and cited
 
 ## Deployment
 
-Container image (`backend/Dockerfile`), Cloudflare Pages headers, encrypted backups and the full Cloud Run/Neon/Resend walkthrough (in Spanish) are in [`docs/deployment.md`](docs/deployment.md).
+Avizum runs in production at https://avizum.com.co/
+
+| Piece | Service |
+|---|---|
+| Frontend (static SPA) | Cloudflare Pages |
+| Backend (container from `backend/Dockerfile`) | Google Cloud Run, `us-west1` |
+| Database | Neon (PostgreSQL + pgvector) |
+| Transactional e-mail | Resend (sign-up codes, password reset) |
+| Errors | Sentry (optional) |
+
+CI (`ci.yml`) runs the backend and frontend tests on every push; merging to `main` deploys the backend automatically (`deploy-backend.yml`). Scheduled workflows watch the official sources and take encrypted database backups. The full walkthrough (in Spanish) is in [`docs/deployment.md`](docs/deployment.md), with operations notes in [`docs/operations.md`](docs/operations.md).
 
 ## Quick start
 
@@ -234,8 +254,10 @@ All routes are under `/api/v1`. Interactive docs are served at `/docs`.
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
 | `GET` | `/health` | public | Health check |
-| `POST` | `/auth/register` | public | Create a `user` account |
+| `POST` | `/auth/register` | public | Start sign-up: e-mails a confirmation code (no account yet) |
+| `POST` | `/auth/register/confirm` | public | Confirm the code, create the `user` account and return a JWT |
 | `POST` | `/auth/login` | public | Exchange credentials for a JWT |
+| `POST` | `/auth/forgot-password` | public | E-mail a password-reset link |
 | `GET` `PATCH` | `/users/me` | user | Read or update own profile |
 | `GET` | `/agents/search?q=` | public | Check whether an officer is authorized (by plate or name) |
 | `GET` `POST` | `/conversations` | user | List or create the user's conversations |
