@@ -196,26 +196,26 @@ y los agentes autorizados. Es una sola vez (después las reformas se reindexan a
 
 - [x] **7.1 Ajustar `frontend/public/_headers`** (hecho): `connect-src` apunta a la API en Cloud Run,
   `https://avizum-api-182363136945.us-west1.run.app`.
-- [ ] **7.2 Crear el proyecto.** Cloudflare → *Workers & Pages → Create → Pages → Connect to Git* → tu repo `avizum`.
+- [x] **7.2 Crear el proyecto.** Cloudflare → *Workers & Pages → Create → Pages → Connect to Git* → tu repo `avizum`.
   (Si la interfaz solo te ofrece Workers, busca la opción **Pages / Connect to Git**; si ya no existe, dímelo y lo
   adaptamos.)
-- [ ] **7.3 Ajustes de build:**
+- [x] **7.3 Ajustes de build:**
   - Production branch: `main`
   - Root directory: `frontend`
   - Build command: `CI=false npm run build`
   - Build output directory: `build`
-- [ ] **7.4 Variables de entorno de build** (son públicas; se incrustan en el JavaScript, no pongas secretos):
+- [x] **7.4 Variables de entorno de build** (son públicas; se incrustan en el JavaScript, no pongas secretos):
   - `NODE_VERSION` = `24`
   - `REACT_APP_API_URL` = `https://avizum-api-182363136945.us-west1.run.app/api/v1`
   - `REACT_APP_GOOGLE_CLIENT_ID` = vacío por ahora (Fase 9)
-- [ ] **7.5 Primer build.** Cloudflare compila y te da una URL tipo `avizum.pages.dev`. Ábrela: debe cargar la página
+- [x] **7.5 Primer build.** Cloudflare compila y te da una URL tipo `avizum.pages.dev`. Ábrela: debe cargar la página
   de inicio. (El login aún no funciona hasta el paso 7.7; es normal.)
-- [ ] **7.6 Dominio.** En el proyecto de Pages: *Custom domains → Set up a domain* → `avizum.com.co`. Cloudflare crea el
+- [x] **7.6 Dominio.** En el proyecto de Pages: *Custom domains → Set up a domain* → `avizum.com.co`. Cloudflare crea el
   DNS solo porque el dominio ya está ahí.
-- [ ] **7.7 Comprobar que frontend y backend se hablan:** abre `https://avizum.com.co`, intenta registrarte. Si la consola
+- [x] **7.7 Comprobar que frontend y backend se hablan:** abre `https://avizum.com.co`, intenta registrarte. Si la consola
   del navegador (F12) muestra un error de CORS, `FRONTEND_ORIGIN` (el CORS del backend) no coincide **exactamente** con
   `https://avizum.com.co` (sin barra final, con `https`).
-- [ ] **7.8 Confirmar el CD.** Cada merge a `main` redespliega el frontend; cada Pull Request genera una vista previa en
+- [x] **7.8 Confirmar el CD.** Cada merge a `main` redespliega el frontend; cada Pull Request genera una vista previa en
   una URL temporal (útil para enseñar cambios).
 
 ---
@@ -224,15 +224,15 @@ y los agentes autorizados. Es una sola vez (después las reformas se reindexan a
 
 El correo es lo que permite verificar cuentas y recuperar contraseñas. Sin esto, no abras al público.
 
-- [ ] **8.1 Agregar el dominio.** Resend → *Domains → Add Domain* → `avizum.com.co` (o un subdominio `mail`).
-- [ ] **8.2 Crear los registros DNS** que Resend te muestra (SPF y DKIM) en Cloudflare, *DNS → Add record*, copiando
+- [x] **8.1 Agregar el dominio.** Resend → *Domains → Add Domain* → `avizum.com.co` (o un subdominio `mail`).
+- [x] **8.2 Crear los registros DNS** que Resend te muestra (SPF y DKIM) en Cloudflare, *DNS → Add record*, copiando
   tipo, nombre y valor **exactos**, con el proxy **desactivado (nube gris)**.
-- [ ] **8.3 DMARC** (registro TXT): nombre `_dmarc`, valor
+- [x] **8.3 DMARC** (registro TXT): nombre `_dmarc`, valor
   `v=DMARC1; p=none; rua=mailto:dmarc@avizum.com.co`.
-- [ ] **8.4 Verificar.** Botón *Verify* en Resend (de minutos a unas horas). Espera el estado **Verified**.
-- [ ] **8.5 Crear la clave.** *API Keys → Create API Key*, permiso **solo envío**, restringida a ese dominio. Guárdala
+- [x] **8.4 Verificar.** Botón *Verify* en Resend (de minutos a unas horas). Espera el estado **Verified**.
+- [x] **8.5 Crear la clave.** *API Keys → Create API Key*, permiso **solo envío**, restringida a ese dominio. Guárdala
   en tu gestor.
-- [ ] **8.6 Guardarla en Google.** En Cloud Shell (cambia `TU_PROJECT_ID`):
+- [x] **8.6 Guardarla en Google.** En Cloud Shell (cambia `TU_PROJECT_ID`):
 
   ```bash
   read -rsp 'Resend: ' K; echo; printf '%s' "$K" | gcloud secrets create avizum-resend-key --data-file=-; unset K
@@ -241,10 +241,10 @@ El correo es lo que permite verificar cuentas y recuperar contraseñas. Sin esto
   ```
 
   En GitHub crea la variable `MAIL_ENABLED` = `true` y corre *Deploy backend → Run workflow*.
-- [ ] **8.7 Prueba real:** regístrate en `https://avizum.com.co` con un correo tuyo. Debe llegar un código de 6 dígitos
+- [x] **8.7 Prueba real:** regístrate en `https://avizum.com.co` con un correo tuyo. Debe llegar un código de 6 dígitos
   (revisa spam). La cuenta se crea **solo** al escribirlo; prueba también un código equivocado y "Reenviar código".
 - [ ] **8.8 Restablecer contraseña:** usa "¿Olvidaste tu contraseña?" y confirma que el enlace llega y funciona.
-- [ ] **8.9 Borrar las cuentas de antes** (creadas sin confirmar), desde tu computadora:
+- [x] **8.9 Borrar las cuentas de antes** (creadas sin confirmar), desde tu computadora:
 
   ```bash
   cd backend
